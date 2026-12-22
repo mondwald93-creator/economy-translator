@@ -1,3 +1,4 @@
+import { alignFxInSummary } from './fxGuard'
 import { supabaseAdmin as supabase } from './supabaseAdmin'
 import { getMarketIndicators } from './marketData'
 import {
@@ -193,6 +194,12 @@ export async function runDailyBriefing({ regenerate = false }: { regenerate?: bo
       indicators
     ),
   ])
+  // 요약의 환율 문장이 지표 박스와 어긋나면 지표 값으로 바꾼다(2026-12-22 · fxGuard.ts 머리말)
+  const fxFix = alignFxInSummary(grounded.summary, indicators)
+  if (fxFix.replaced.length > 0) {
+    console.warn(`[runBriefing] 요약 환율 문장 ${fxFix.replaced.length}개를 지표 값으로 바꿈:`, fxFix.replaced)
+    grounded.summary = fxFix.summary
+  }
   // 해설을 실제로 쓴 모델별 건수(2026-10-13). OpenAI 쪽 숫자가 보이면 Claude 호출이 실패해 대신 쓴 것
   const explainModel = [...top3Analyses, ...categoryNews].reduce<Record<string, number>>((acc, a) => {
     acc[a.model] = (acc[a.model] ?? 0) + 1
