@@ -25,7 +25,8 @@ export async function notifyFailure(title: string, detail: string) {
           <p style="color:#6B7280;font-size:13px">
             수동 복구: 터미널에서 아래 명령 실행<br/>
             <code>curl -X POST https://economytranslator.com/api/collect-news</code><br/>
-            <code>curl -X POST https://economytranslator.com/api/generate-briefing</code>
+            <code>curl -X POST -H "Authorization: Bearer 열쇠" https://economytranslator.com/api/generate-briefing</code><br/>
+            (열쇠 = 프로젝트 폴더 .env.local의 CRON_SECRET 값)
           </p>
         </div>
       `,

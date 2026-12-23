@@ -7,7 +7,7 @@ import { notifyFailure } from '@/lib/notifyAdmin'
 // 브리핑 자동 채점 (발행 경로와 완전 분리 — 여기가 죽어도 발행은 안 막힘)
 // - GET  : 크론용 (Bearer CRON_SECRET). 접수 응답 먼저, 채점은 백그라운드 (cron-briefing과 같은 패턴)
 //          ?recent=7 붙이면 채점 없이 최근 N일 점수 조회
-// - POST : 수동 실행·확인용. 동기로 돌고 결과 JSON을 그대로 반환
+// - POST : 수동 실행·확인용 (Bearer CRON_SECRET). 동기로 돌고 결과 JSON을 그대로 반환
 //          body(선택): { "date": "YYYY-MM-DD", "regrade": true }
 
 export async function GET(request: Request) {
@@ -39,6 +39,11 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const authHeader = request.headers.get('authorization')
+  if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+
   try {
     const body = await request.json().catch(() => ({}))
     const result = await gradeDailyBriefing({

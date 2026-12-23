@@ -187,6 +187,9 @@ open color-preview.html
 # 뉴스 수집 — ⚠️ 배포 확인용 폴링 금지(위 표 "배포 확인 방법"). 정규 회차가 빠졌을 때 1회만.
 curl -X POST https://economytranslator.com/api/collect-news
 
-# 브리핑 생성
-curl -X POST https://economytranslator.com/api/generate-briefing
+# 브리핑 강제 재생성 (오늘 글을 덮어씀) — 열쇠 필요. 저장소 루트에서 실행. 401이면 열쇠가 안 붙은 것
+curl -X POST -H "Authorization: Bearer $(grep '^CRON_SECRET=' .env.local | cut -d= -f2-)" https://economytranslator.com/api/generate-briefing
+
+# 수동 채점 — 같은 열쇠. body 예: {"date":"YYYY-MM-DD","regrade":true}
+curl -X POST -H "Authorization: Bearer $(grep '^CRON_SECRET=' .env.local | cut -d= -f2-)" https://economytranslator.com/api/grade-briefing
 ```

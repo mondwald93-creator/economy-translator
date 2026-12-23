@@ -121,10 +121,10 @@ npm run build
 - `GET /api/cron` - 보험용 통합 크론 (수집 + 브리핑, 멱등)
 - `GET /api/cron-news` / `GET /api/cron-briefing` - 뉴스 수집 / 브리핑 생성 크론
 - `POST /api/collect-news` - 뉴스 수집
-- `POST /api/generate-briefing` - 브리핑 생성 (`regenerate:true`로만 강제 재생성)
+- `POST /api/generate-briefing` - 브리핑 생성 (수동 강제 재생성, `Bearer CRON_SECRET` 필요)
 
 ### 품질·구독
-- `POST /api/grade-briefing` - 발행분 자동 채점 (LLM-as-judge)
+- `POST /api/grade-briefing` - 발행분 수동 채점 (LLM-as-judge, `Bearer CRON_SECRET` 필요)
 - `POST /api/subscribe` - 뉴스레터 구독 신청
 - `GET /api/unsubscribe` - 구독 해지 (메일 속 링크 클릭 방식)
 

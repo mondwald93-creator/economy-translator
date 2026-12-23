@@ -2,7 +2,13 @@ import { NextResponse } from 'next/server'
 import { supabase } from '@/lib/supabase'
 import { runDailyBriefing } from '@/lib/runBriefing'
 
-export async function POST() {
+// 수동 재생성 전용. 오늘 글을 덮어쓰고 OpenAI 비용이 나가므로 크론과 같은 열쇠(Bearer CRON_SECRET)를 요구한다
+export async function POST(request: Request) {
+  const authHeader = request.headers.get('authorization')
+  if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+
   try {
     // 수동 실행은 항상 강제로 다시 만든다 (오늘치 고칠 때 쓰는 경로)
     const result = await runDailyBriefing({ regenerate: true })
