@@ -46,7 +46,13 @@ ${existingNames.join(', ')}
   return parsed.terms ?? []
 }
 
-export async function POST() {
+// 용어 사전 늘리기 (수동 전용). 사전 내용을 바꾸고 OpenAI 비용이 나가므로 열쇠(Bearer CRON_SECRET)를 요구한다
+export async function POST(request: Request) {
+  const authHeader = request.headers.get('authorization')
+  if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+
   const { data: existing } = await supabase.from('terms').select('term')
   const existingNames = (existing ?? []).map((t: { term: string }) => t.term)
 

@@ -6,7 +6,13 @@ type Term = { id: string; term: string; category: string; explanation: string; e
 
 const VALID_CATEGORIES = ['금리', '환율', '주식', '부동산', '무역', '경기', '소비', '통화', '기타']
 
-export async function POST() {
+// 용어 사전 중복 삭제 · 분류 정리 (수동 전용). 사전 내용을 바꾸고 OpenAI 비용이 나가므로 열쇠(Bearer CRON_SECRET)를 요구한다
+export async function POST(request: Request) {
+  const authHeader = request.headers.get('authorization')
+  if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+  }
+
   // 1. 전체 용어 가져오기
   const { data: allTerms, error: fetchError } = await supabase
     .from('terms')
